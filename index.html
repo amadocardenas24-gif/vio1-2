@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telemetría de Plasma Keshe · Controles</title>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: 'Courier New', monospace; color: #00FF00; }
+        #canvas { display: block; filter: blur(0.5px); }
+        
+        #telemetria { 
+            position: absolute; top: 10px; left: 10px; width: 240px;
+            background: rgba(0, 40, 0, 0.9); border: 2px solid #00FF00;
+            padding: 15px; border-radius: 10px; pointer-events: none;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            z-index: 10;
+        }
+        .dato { font-size: 28px; color: #FFD700; margin-bottom: 8px; text-shadow: 0 0 10px #FFD700; }
+        .etiqueta { font-size: 12px; color: #00FFFF; text-transform: uppercase; letter-spacing: 2px; }
+        #puntos { color: #fff; font-size: 12px; margin-top: 8px; border-top: 1px solid #0F0; padding-top: 8px; }
+
+        /* Panel de Control */
+        .control-panel {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(0, 20, 0, 0.95); border: 2px solid #0F0;
+            border-radius: 40px; padding: 15px 25px;
+            display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+            backdrop-filter: blur(5px); box-shadow: 0 0 30px #0F0; z-index: 20;
+        }
+        .modo-btn {
+            background: #000; color: #0F0; border: 2px solid #0F0;
+            padding: 10px 20px; border-radius: 30px; font-weight: bold;
+            cursor: pointer; transition: 0.3s; text-transform: uppercase;
+        }
+        .modo-btn.activo {
+            background: #0F0; color: #000; box-shadow: 0 0 20px #0F0;
+        }
+        .slider-container {
+            display: flex; align-items: center; gap: 15px; color: #FFD700;
+        }
+        input[type=range] {
+            width: 150px; background: #0F0; height: 4px; border-radius: 2px;
+            -webkit-appearance: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px;
+            background: #FFD700; border-radius: 50%; cursor: pointer;
+            box-shadow: 0 0 15px gold;
+        }
+        .reiniciar {
+            background: #300; color: #F00; border: 2px solid #F00;
+            padding: 10px 25px; border-radius: 30px; font-weight: bold;
+            cursor: pointer; transition: 0.3s;
+        }
+        .reiniciar:hover { background: #F00; color: #000; box-shadow: 0 0 20px red; }
+        #valor-sensibilidad { min-width: 45px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="telemetria">
+        <div class="etiqueta">⚡ CAMPO MAGNÉTICO (MAG)</div>
+        <div id="val-mag" class="dato">0.00</div>
+        <div class="etiqueta">🌀 CAMPO GRAVITATORIO (GRAV)</div>
+        <div id="val-grav" class="dato">0.00</div>
+        <div class="etiqueta">🔥 RADIACIÓN PLASMA (NANO)</div>
+        <div id="val-plasma" class="dato">0.00</div>
+        <div id="puntos">📊 REGISTROS: <span id="pts-count">0</span></div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="control-panel">
+        <div>
+            <button class="modo-btn activo" id="modo-mag">🔴 MAG</button>
+            <button class="modo-btn" id="modo-grav">🔵 GRAV</button>
+            <button class="modo-btn" id="modo-plasma">🟣 PLASMA</button>
+            <button class="modo-btn" id="modo-todo">⚪ TODO</button>
+        </div>
+        <div class="slider-container">
+            <span>🔊 SENSIBILIDAD</span>
+            <input type="range" id="sensibilidad" min="1" max="50" value="10" step="1">
+            <span id="valor-sensibilidad">10</span>
+        </div>
+        <button class="reiniciar" id="reiniciar">⟲ REINICIAR</button>
+    </div>
+
+    <script>
+        let aCtx, analista, dataArray, memoria = [];
+        let activo = false, tInicio = 0;
+        let modoActual = 'mag'; // mag, grav, plasma, todo
+        let sensibilidad = 10;
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI Elements
+        const btnMag = document.getElementById('modo-mag');
+        const btnGrav = document.getElementById('modo-grav');
+        const btnPlasma = document.getElementById('modo-plasma');
+        const btnTodo = document.getElementById('modo-todo');
+        const slider = document.getElementById('sensibilidad');
+        const sensVal = document.getElementById('valor-sensibilidad');
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        // Cambio de Modos
+        btnMag.onclick = () => { 
+            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
+            btnMag.classList.add('activo'); modoActual = 'mag'; 
+        };
+        btnGrav.onclick = () => { 
+            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
+            btnGrav.classList.add('activo'); modoActual = 'grav'; 
+        };
+        btnPlasma.onclick = () => { 
+            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
+            btnPlasma.classList.add('activo'); modoActual = 'plasma'; 
+        };
+        btnTodo.onclick = () => { 
+            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
+            btnTodo.classList.add('activo'); modoActual = 'todo'; 
+        };
+
+        // Sensibilidad
+        slider.oninput = (e) => { 
+            sensibilidad = parseInt(e.target.value);
+            sensVal.innerText = sensibilidad;
+            if (aCtx && aCtx.state === 'running') {
+                // Ajustar ganancia en tiempo real
+                // (la ganancia ya está configurada, necesitamos recrear el nodo si queremos cambiar)
+            }
+        };
+
+        // Reiniciar
+        document.getElementById('reiniciar').onclick = () => {
+            memoria = [];
+            document.getElementById('pts-count').innerText = '0';
+            tInicio = Date.now(); // reiniciar tiempo base
+            // Opcional: limpiar visualización
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+
+        async function iniciarTelemetria() {
+            aCtx = new (window.AudioContext || window.webkitAudioContext)();
+            document.querySelector('.control-panel').style.opacity = '1';
+            tInicio = Date.now();
+            activo = true;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: { echoCancellation: false, noiseSuppression: false } 
+                });
+                const fuente = aCtx.createMediaStreamSource(stream);
+                analista = aCtx.createAnalyser();
+                analista.fftSize = 256;
+                dataArray = new Uint8Array(analista.frequencyBinCount);
+                
+                // Ganancia dinámica según slider
+                const ganancia = aCtx.createGain();
+                ganancia.gain.value = sensibilidad / 2; 
+
+                fuente.connect(ganancia);
+                ganancia.connect(analista);
+                // No conectar a destination para evitar feedback si no hay auriculares
+                // ganancia.connect(aCtx.destination);
+
+                actualizarCiclo();
+            } catch (e) { 
+                alert("Se requieren auriculares o micrófono."); 
+                console.error(e);
+            }
+        }
+
+        function actualizarCiclo() {
+            if (!activo) return;
+            requestAnimationFrame(actualizarCiclo);
+            analista.getByteFrequencyData(dataArray);
+
+            // ANALISIS NUMERICO POR RANGOS
+            let mag = 0, grav = 0, plasma = 0;
+            
+            for(let i=0; i<dataArray.length; i++) {
+                if(i < 10) mag += dataArray[i];        // Frecuencias bajas
+                else if(i < 40) grav += dataArray[i];  // Frecuencias medias
+                else plasma += dataArray[i];           // Frecuencias altas
+            }
+
+            // Aplicar sensibilidad a los valores mostrados
+            let factor = sensibilidad / 10;
+            let vMag = (mag / 10 * factor).toFixed(2);
+            let vGrav = (grav / 30 * factor).toFixed(2);
+            let vPlasma = (plasma / (dataArray.length - 40) * factor).toFixed(2);
+
+            document.getElementById('val-mag').innerText = vMag;
+            document.getElementById('val-grav').innerText = vGrav;
+            document.getElementById('val-plasma').innerText = vPlasma;
+
+            // Guardar datos aleatoriamente (cada ~1s)
+            if (Math.random() > 0.95) { 
+                memoria.push({ 
+                    t: ((Date.now()-tInicio)/1000).toFixed(2), 
+                    mag: vMag, grav: vGrav, pls: vPlasma 
+                });
+                document.getElementById('pts-count').innerText = memoria.length;
+            }
+
+            dibujarVisual(vMag, vGrav, vPlasma);
+        }
+
+        function dibujarVisual(m, g, p) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            if (modoActual === 'mag' || modoActual === 'todo') {
+                dibujarAnillo(cx, cy, m * 2.5, "#FFD700"); // Oro
+            }
+            if (modoActual === 'grav' || modoActual === 'todo') {
+                dibujarAnillo(cx, cy, g * 3.0, "#00FFFF"); // Turquesa
+            }
+            if (modoActual === 'plasma' || modoActual === 'todo') {
+                dibujarAnillo(cx, cy, p * 4.0, "#FF00FF"); // Violeta
+            }
+
+            // Texto del modo actual
+            ctx.font = "bold 14px 'Courier New'";
+            ctx.fillStyle = "#0F0";
+            ctx.fillText(`MODO: ${modoActual.toUpperCase()}`, 20, 100);
+        }
+
+        function dibujarAnillo(x, y, r, color) {
+            ctx.beginPath();
+            ctx.arc(x, y, Math.min(r, 300), 0, Math.PI * 2); // límite de radio
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        // Iniciar automáticamente al cargar (pide permiso)
+        window.onload = () => {
+            iniciarTelemetria();
+        };
+    </script>
+</body>
+</html>
