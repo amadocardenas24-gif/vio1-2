@@ -3,101 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telemetría de Plasma Keshe · Controles</title>
+    <title>Mandala de Winter · 9 Rayos</title>
     <style>
-        body { margin: 0; background: #000; overflow: hidden; font-family: 'Courier New', monospace; color: #00FF00; }
+        body { margin: 0; background: #0a0f1a; overflow: hidden; font-family: 'Courier New', monospace; }
         #canvas { display: block; filter: blur(0.5px); }
         
         #telemetria { 
-            position: absolute; top: 10px; left: 10px; width: 240px;
-            background: rgba(0, 40, 0, 0.9); border: 2px solid #00FF00;
-            padding: 15px; border-radius: 10px; pointer-events: none;
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
-            z-index: 10;
+            position: absolute; top: 20px; left: 20px; width: 260px;
+            background: rgba(10, 15, 26, 0.9); border: 2px solid #3a6ea5;
+            padding: 18px; border-radius: 15px; color: #c0e0ff;
+            box-shadow: 0 0 30px #1e3a5f; backdrop-filter: blur(4px);
+            z-index: 10; border-left: 6px solid #ffd966;
         }
-        .dato { font-size: 28px; color: #FFD700; margin-bottom: 8px; text-shadow: 0 0 10px #FFD700; }
-        .etiqueta { font-size: 12px; color: #00FFFF; text-transform: uppercase; letter-spacing: 2px; }
-        #puntos { color: #fff; font-size: 12px; margin-top: 8px; border-top: 1px solid #0F0; padding-top: 8px; }
+        .dato { font-size: 30px; color: #ffd966; margin-bottom: 5px; text-shadow: 0 0 15px #ffaa00; font-weight: bold; }
+        .etiqueta { font-size: 12px; color: #9cdcfe; text-transform: uppercase; letter-spacing: 2px; }
+        #puntos { color: #aad3ff; font-size: 12px; margin-top: 10px; border-top: 1px solid #3a6ea5; padding-top: 8px; }
 
-        /* Panel de Control */
         .control-panel {
             position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
-            background: rgba(0, 20, 0, 0.95); border: 2px solid #0F0;
-            border-radius: 40px; padding: 15px 25px;
+            background: rgba(10, 15, 26, 0.95); border: 2px solid #3fa0d0;
+            border-radius: 50px; padding: 15px 25px;
             display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
-            backdrop-filter: blur(5px); box-shadow: 0 0 30px #0F0; z-index: 20;
+            backdrop-filter: blur(5px); box-shadow: 0 0 30px #1e88e5; z-index: 20;
         }
         .modo-btn {
-            background: #000; color: #0F0; border: 2px solid #0F0;
-            padding: 10px 20px; border-radius: 30px; font-weight: bold;
+            background: #0e1a2b; color: #9cdcfe; border: 2px solid #2e8bcc;
+            padding: 10px 20px; border-radius: 40px; font-weight: bold;
             cursor: pointer; transition: 0.3s; text-transform: uppercase;
         }
         .modo-btn.activo {
-            background: #0F0; color: #000; box-shadow: 0 0 20px #0F0;
+            background: #ffd966; color: #0a0f1a; border-color: #ffbf00;
+            box-shadow: 0 0 20px #ffaa00;
         }
         .slider-container {
-            display: flex; align-items: center; gap: 15px; color: #FFD700;
+            display: flex; align-items: center; gap: 15px; color: #ffd966;
         }
         input[type=range] {
-            width: 150px; background: #0F0; height: 4px; border-radius: 2px;
+            width: 150px; background: #2e8bcc; height: 5px; border-radius: 5px;
             -webkit-appearance: none;
         }
         input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; width: 18px; height: 18px;
-            background: #FFD700; border-radius: 50%; cursor: pointer;
-            box-shadow: 0 0 15px gold;
+            -webkit-appearance: none; width: 20px; height: 20px;
+            background: #ffd966; border-radius: 50%; cursor: pointer;
+            box-shadow: 0 0 15px #ffaa00; border: 2px solid white;
         }
         .reiniciar {
-            background: #300; color: #F00; border: 2px solid #F00;
-            padding: 10px 25px; border-radius: 30px; font-weight: bold;
+            background: #4a1e2a; color: #ffb3b3; border: 2px solid #e06666;
+            padding: 10px 25px; border-radius: 40px; font-weight: bold;
             cursor: pointer; transition: 0.3s;
         }
-        .reiniciar:hover { background: #F00; color: #000; box-shadow: 0 0 20px red; }
-        #valor-sensibilidad { min-width: 45px; text-align: center; }
+        .reiniciar:hover { background: #e06666; color: #0a0f1a; box-shadow: 0 0 20px red; }
+        #valor-sensibilidad { min-width: 45px; text-align: center; color: #ffd966; }
+        .nota { color: #6898b0; font-size: 11px; margin-top: 10px; text-align: center; }
     </style>
 </head>
 <body>
 
     <div id="telemetria">
-        <div class="etiqueta">⚡ CAMPO MAGNÉTICO (MAG)</div>
-        <div id="val-mag" class="dato">0.00</div>
-        <div class="etiqueta">🌀 CAMPO GRAVITATORIO (GRAV)</div>
-        <div id="val-grav" class="dato">0.00</div>
-        <div class="etiqueta">🔥 RADIACIÓN PLASMA (NANO)</div>
-        <div id="val-plasma" class="dato">0.00</div>
+        <div class="etiqueta">🌀 TRÍADA 3-6-9 (IMPLOSIÓN)</div>
+        <div id="val-369" class="dato">0.00</div>
+        <div class="etiqueta">⚖️ EQUILIBRIO 2-5-8</div>
+        <div id="val-258" class="dato">0.00</div>
+        <div class="etiqueta">🔻 BASAL 1-4-7</div>
+        <div id="val-147" class="dato">0.00</div>
         <div id="puntos">📊 REGISTROS: <span id="pts-count">0</span></div>
+        <div class="nota">Ley de Winter · 9 Rayos</div>
     </div>
 
     <canvas id="canvas"></canvas>
 
     <div class="control-panel">
         <div>
-            <button class="modo-btn activo" id="modo-mag">🔴 MAG</button>
-            <button class="modo-btn" id="modo-grav">🔵 GRAV</button>
-            <button class="modo-btn" id="modo-plasma">🟣 PLASMA</button>
+            <button class="modo-btn activo" id="modo-369">🔵 3-6-9</button>
+            <button class="modo-btn" id="modo-258">🟢 2-5-8</button>
+            <button class="modo-btn" id="modo-147">🔴 1-4-7</button>
             <button class="modo-btn" id="modo-todo">⚪ TODO</button>
         </div>
         <div class="slider-container">
             <span>🔊 SENSIBILIDAD</span>
-            <input type="range" id="sensibilidad" min="1" max="50" value="10" step="1">
-            <span id="valor-sensibilidad">10</span>
+            <input type="range" id="sensibilidad" min="1" max="30" value="8" step="1">
+            <span id="valor-sensibilidad">8</span>
         </div>
         <button class="reiniciar" id="reiniciar">⟲ REINICIAR</button>
     </div>
 
     <script>
+        // ============================================
+        // CONFIGURACIÓN INICIAL
+        // ============================================
         let aCtx, analista, dataArray, memoria = [];
         let activo = false, tInicio = 0;
-        let modoActual = 'mag'; // mag, grav, plasma, todo
-        let sensibilidad = 10;
+        let modoActual = '369'; // 369, 258, 147, todo
+        let sensibilidad = 8;
 
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
 
         // UI Elements
-        const btnMag = document.getElementById('modo-mag');
-        const btnGrav = document.getElementById('modo-grav');
-        const btnPlasma = document.getElementById('modo-plasma');
+        const btn369 = document.getElementById('modo-369');
+        const btn258 = document.getElementById('modo-258');
+        const btn147 = document.getElementById('modo-147');
         const btnTodo = document.getElementById('modo-todo');
         const slider = document.getElementById('sensibilidad');
         const sensVal = document.getElementById('valor-sensibilidad');
@@ -105,46 +110,68 @@
         function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         window.onresize = resize; resize();
 
-        // Cambio de Modos
-        btnMag.onclick = () => { 
-            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
-            btnMag.classList.add('activo'); modoActual = 'mag'; 
+        // ============================================
+        // MAPA DE COLORES POR RAÍZ (Ley de Winter)
+        // ============================================
+        const coloresRaiz = {
+            1: '#e06666', // rojo claro
+            2: '#6aa84f', // verde
+            3: '#3d85c6', // azul
+            4: '#e69138', // naranja
+            5: '#93c47d', // verde claro
+            6: '#8e7cc3', // púrpura
+            7: '#cc4125', // rojo intenso
+            8: '#b6d7a8', // verde pastel
+            9: '#ffd966'  // dorado
         };
-        btnGrav.onclick = () => { 
-            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
-            btnGrav.classList.add('activo'); modoActual = 'grav'; 
+
+        // Asignación de frecuencias a raíces (simulación)
+        // Usamos el espectro de frecuencias para modular cada raíz
+        let energiasRaiz = new Array(10).fill(0);
+
+        // ============================================
+        // CAMBIO DE MODOS
+        // ============================================
+        btn369.onclick = () => { 
+            [btn369, btn258, btn147, btnTodo].forEach(b => b.classList.remove('activo'));
+            btn369.classList.add('activo'); modoActual = '369'; 
         };
-        btnPlasma.onclick = () => { 
-            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
-            btnPlasma.classList.add('activo'); modoActual = 'plasma'; 
+        btn258.onclick = () => { 
+            [btn369, btn258, btn147, btnTodo].forEach(b => b.classList.remove('activo'));
+            btn258.classList.add('activo'); modoActual = '258'; 
+        };
+        btn147.onclick = () => { 
+            [btn369, btn258, btn147, btnTodo].forEach(b => b.classList.remove('activo'));
+            btn147.classList.add('activo'); modoActual = '147'; 
         };
         btnTodo.onclick = () => { 
-            [btnMag, btnGrav, btnPlasma, btnTodo].forEach(b => b.classList.remove('activo'));
+            [btn369, btn258, btn147, btnTodo].forEach(b => b.classList.remove('activo'));
             btnTodo.classList.add('activo'); modoActual = 'todo'; 
         };
 
-        // Sensibilidad
+        // ============================================
+        // SENSIBILIDAD
+        // ============================================
         slider.oninput = (e) => { 
             sensibilidad = parseInt(e.target.value);
             sensVal.innerText = sensibilidad;
-            if (aCtx && aCtx.state === 'running') {
-                // Ajustar ganancia en tiempo real
-                // (la ganancia ya está configurada, necesitamos recrear el nodo si queremos cambiar)
-            }
         };
 
-        // Reiniciar
+        // ============================================
+        // REINICIAR
+        // ============================================
         document.getElementById('reiniciar').onclick = () => {
             memoria = [];
             document.getElementById('pts-count').innerText = '0';
-            tInicio = Date.now(); // reiniciar tiempo base
-            // Opcional: limpiar visualización
+            tInicio = Date.now();
             ctx.clearRect(0, 0, canvas.width, canvas.height);
         };
 
+        // ============================================
+        // INICIAR TELEMETRÍA
+        // ============================================
         async function iniciarTelemetria() {
             aCtx = new (window.AudioContext || window.webkitAudioContext)();
-            document.querySelector('.control-panel').style.opacity = '1';
             tInicio = Date.now();
             activo = true;
 
@@ -154,93 +181,149 @@
                 });
                 const fuente = aCtx.createMediaStreamSource(stream);
                 analista = aCtx.createAnalyser();
-                analista.fftSize = 256;
+                analista.fftSize = 512; // Más resolución
                 dataArray = new Uint8Array(analista.frequencyBinCount);
                 
-                // Ganancia dinámica según slider
                 const ganancia = aCtx.createGain();
                 ganancia.gain.value = sensibilidad / 2; 
 
                 fuente.connect(ganancia);
                 ganancia.connect(analista);
-                // No conectar a destination para evitar feedback si no hay auriculares
-                // ganancia.connect(aCtx.destination);
+                // No conectar a destination para evitar feedback
 
                 actualizarCiclo();
             } catch (e) { 
-                alert("Se requieren auriculares o micrófono."); 
+                alert("Se requiere micrófono. Usa auriculares para evitar feedback."); 
                 console.error(e);
             }
         }
 
+        // ============================================
+        // ACTUALIZAR CICLO
+        // ============================================
         function actualizarCiclo() {
             if (!activo) return;
             requestAnimationFrame(actualizarCiclo);
             analista.getByteFrequencyData(dataArray);
 
-            // ANALISIS NUMERICO POR RANGOS
-            let mag = 0, grav = 0, plasma = 0;
-            
-            for(let i=0; i<dataArray.length; i++) {
-                if(i < 10) mag += dataArray[i];        // Frecuencias bajas
-                else if(i < 40) grav += dataArray[i];  // Frecuencias medias
-                else plasma += dataArray[i];           // Frecuencias altas
+            // Reiniciar energías
+            for (let i=1; i<=9; i++) energiasRaiz[i] = 0;
+
+            // Distribuir frecuencias en las 9 raíces (simulación)
+            // Usamos 9 bandas de frecuencias
+            let binsPorRaiz = Math.floor(dataArray.length / 9);
+            for (let r=1; r<=9; r++) {
+                let suma = 0;
+                for (let i=0; i<binsPorRaiz; i++) {
+                    let idx = (r-1)*binsPorRaiz + i;
+                    if (idx < dataArray.length) suma += dataArray[idx];
+                }
+                energiasRaiz[r] = suma / binsPorRaiz * (sensibilidad / 5);
             }
 
-            // Aplicar sensibilidad a los valores mostrados
-            let factor = sensibilidad / 10;
-            let vMag = (mag / 10 * factor).toFixed(2);
-            let vGrav = (grav / 30 * factor).toFixed(2);
-            let vPlasma = (plasma / (dataArray.length - 40) * factor).toFixed(2);
+            // Calcular valores para las tríadas
+            let e369 = (energiasRaiz[3] + energiasRaiz[6] + energiasRaiz[9]) / 3;
+            let e258 = (energiasRaiz[2] + energiasRaiz[5] + energiasRaiz[8]) / 3;
+            let e147 = (energiasRaiz[1] + energiasRaiz[4] + energiasRaiz[7]) / 3;
 
-            document.getElementById('val-mag').innerText = vMag;
-            document.getElementById('val-grav').innerText = vGrav;
-            document.getElementById('val-plasma').innerText = vPlasma;
+            document.getElementById('val-369').innerText = e369.toFixed(1);
+            document.getElementById('val-258').innerText = e258.toFixed(1);
+            document.getElementById('val-147').innerText = e147.toFixed(1);
 
-            // Guardar datos aleatoriamente (cada ~1s)
+            // Guardar datos aleatoriamente
             if (Math.random() > 0.95) { 
                 memoria.push({ 
                     t: ((Date.now()-tInicio)/1000).toFixed(2), 
-                    mag: vMag, grav: vGrav, pls: vPlasma 
+                    e369: e369.toFixed(1), 
+                    e258: e258.toFixed(1), 
+                    e147: e147.toFixed(1) 
                 });
                 document.getElementById('pts-count').innerText = memoria.length;
             }
 
-            dibujarVisual(vMag, vGrav, vPlasma);
+            dibujarMandala();
         }
 
-        function dibujarVisual(m, g, p) {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        // ============================================
+        // DIBUJAR MANDALA DE 9 SECTORES
+        // ============================================
+        function dibujarMandala() {
+            ctx.fillStyle = 'rgba(10, 15, 26, 0.1)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
             const cx = canvas.width / 2;
             const cy = canvas.height / 2;
+            const radioBase = Math.min(cx, cy) * 0.6;
 
-            if (modoActual === 'mag' || modoActual === 'todo') {
-                dibujarAnillo(cx, cy, m * 2.5, "#FFD700"); // Oro
-            }
-            if (modoActual === 'grav' || modoActual === 'todo') {
-                dibujarAnillo(cx, cy, g * 3.0, "#00FFFF"); // Turquesa
-            }
-            if (modoActual === 'plasma' || modoActual === 'todo') {
-                dibujarAnillo(cx, cy, p * 4.0, "#FF00FF"); // Violeta
+            // Dibujar 9 sectores (cada uno representa una raíz)
+            for (let r=1; r<=9; r++) {
+                let anguloInicio = (r-1) * 2 * Math.PI / 9;
+                let anguloFin = r * 2 * Math.PI / 9;
+                
+                // Determinar si este sector se dibuja según el modo
+                let dibujar = false;
+                if (modoActual === 'todo') dibujar = true;
+                else if (modoActual === '369' && (r===3 || r===6 || r===9)) dibujar = true;
+                else if (modoActual === '258' && (r===2 || r===5 || r===8)) dibujar = true;
+                else if (modoActual === '147' && (r===1 || r===4 || r===7)) dibujar = true;
+
+                if (!dibujar) continue;
+
+                // Intensidad del sector (tamaño y opacidad)
+                let intensidad = energiasRaiz[r] / 30; // normalizado
+                intensidad = Math.min(intensidad, 1.0);
+                
+                let radio = radioBase * (0.8 + intensidad * 0.6);
+                let opacidad = 0.4 + intensidad * 0.6;
+
+                // Color según la raíz
+                let color = coloresRaiz[r];
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radio, anguloInicio, anguloFin);
+                ctx.closePath();
+                
+                // Relleno semitransparente
+                ctx.fillStyle = hexToRgba(color, opacidad);
+                ctx.fill();
+                
+                // Borde
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
             }
 
-            // Texto del modo actual
-            ctx.font = "bold 14px 'Courier New'";
-            ctx.fillStyle = "#0F0";
-            ctx.fillText(`MODO: ${modoActual.toUpperCase()}`, 20, 100);
-        }
-
-        function dibujarAnillo(x, y, r, color) {
+            // Círculo central
             ctx.beginPath();
-            ctx.arc(x, y, Math.min(r, 300), 0, Math.PI * 2); // límite de radio
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 3;
-            ctx.stroke();
+            ctx.arc(cx, cy, radioBase * 0.2, 0, 2*Math.PI);
+            ctx.fillStyle = '#ffd966';
+            ctx.shadowColor = '#ffaa00';
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // Texto del modo
+            ctx.font = "bold 16px 'Courier New'";
+            ctx.fillStyle = "#9cdcfe";
+            ctx.fillText(`MODO: ${modoActual}`, 20, 80);
         }
 
-        // Iniciar automáticamente al cargar (pide permiso)
+        // Helper: convertir hex a rgba
+        function hexToRgba(hex, alpha) {
+            let r, g, b;
+            if (hex.length === 7) {
+                r = parseInt(hex.slice(1,3), 16);
+                g = parseInt(hex.slice(3,5), 16);
+                b = parseInt(hex.slice(5,7), 16);
+            } else {
+                r = g = b = 255;
+            }
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        // ============================================
+        // INICIO AUTOMÁTICO
+        // ============================================
         window.onload = () => {
             iniciarTelemetria();
         };
